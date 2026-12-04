@@ -3,8 +3,8 @@
 
 Publishes one Gradle project to the Gradle Plugin Portal using its `gradlew`
 wrapper and `publishPlugins` task. Java, the wrapper, and the Gradle Plugin
-Publish plugin must be configured beforehand. The template container does not
-include Java or Gradle; use the native binary in an appropriate environment.
+Publish plugin must be configured beforehand. Use the native binary in an
+appropriate environment; no container image is published.
 
 ```yaml
 plugins:
