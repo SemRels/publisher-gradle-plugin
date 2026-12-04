@@ -9,7 +9,7 @@ include Java or Gradle; use the native binary in an appropriate environment.
 ```yaml
 plugins:
   - uses: "@semrel/publisher-gradle-plugin"
-    phase: publish
+    phase: release
     args:
       dir: .
       project: ":plugin"
