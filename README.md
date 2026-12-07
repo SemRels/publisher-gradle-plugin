@@ -29,6 +29,14 @@ Evaluation and publishing execute project build code. `SEMREL_DRY_RUN=true`
 only checks the wrapper and previews the command; it does not run Gradle or
 check the evaluated version.
 
+## Installation
+
+```sh
+semrel plugin install @semrel/publisher-gradle-plugin
+```
+
+This installs the binary from the registry and records its checksums in `.semrel.lock`. See the [plugin documentation](https://www.semrel.io/plugins/publishers/publisher-gradle-plugin/) for configuration, prerequisites, and dry-run behavior.
+
 ## Development
 
 ```sh
