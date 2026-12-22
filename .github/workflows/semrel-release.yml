@@ -50,6 +50,7 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           SEMREL_PLUGIN_DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_RELEASE_WEBHOOK_URL }}
+          SEMREL_PLUGIN_REPOSITORY: https://github.com/${{ github.repository }}
 
       - name: Push tag to GitHub
         if: steps.semrel.outputs.released == 'true'
@@ -69,6 +70,8 @@ jobs:
           TAG="${{ steps.semrel.outputs.tag }}"
           echo "Triggering binaries.yml for tag $TAG"
           gh workflow run binaries.yml --ref "$TAG" --repo "${{ github.repository }}"
+          echo "Triggering container.yml for tag $TAG"
+          gh workflow run container.yml --ref "$TAG" --repo "${{ github.repository }}"
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
