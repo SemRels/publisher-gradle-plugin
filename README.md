@@ -11,12 +11,21 @@ wrapper and `publishPlugins` task. Java, the wrapper, and the Gradle Plugin
 Publish plugin must be configured beforehand.
 
 This plugin is distributed as the standalone Go binary
-`semrel-plugin-publisher-gradle-plugin`. Semrel executes the binary as a
-subprocess, provides plugin configuration through `SEMREL_PLUGIN_*` environment
-variables, provides release context through `SEMREL_*` environment variables,
-reads standard output, and treats exit code `0` as success and any non-zero exit
-code as failure. Install the binary in `~/.semrel/plugins/` or anywhere on your
-`$PATH`.
+`semrel-plugin-publisher-gradle-plugin`. semrel starts the binary and talks to
+it over the semrel gRPC plugin protocol (see [Protocol](#protocol)). Install the
+binary in `~/.semrel/plugins/` or anywhere on your `$PATH`.
+
+## Protocol
+
+This plugin speaks only the semrel gRPC plugin protocol
+([ADR-001](https://github.com/SemRels/semrel/blob/main/docs/adr/ADR-001-grpc-plugin-transport.md),
+hashicorp/go-plugin) and implements the `PublisherPlugin` service. It requires
+semrel 0.33.0 or later; the legacy
+env/stdout/exit-code protocol is no longer supported.
+
+Running the binary directly prints a hint and exits with code `2`;
+`--version` prints the plugin name and version. `Publish` returns the published
+project as `<project-path>@<version>` in `published`.
 
 ## Installation
 
@@ -71,9 +80,9 @@ plugins:
 ## Options
 
 Every option can be set as an entry under `args` in `.semrel.yaml`. semrel
-passes each entry to the plugin as the environment variable shown in the table,
-so you can also set that variable directly (for example in your CI environment)
-instead of using `args`.
+passes `args` to the plugin in the gRPC release context. You can also set the
+environment variable shown in the table directly (for example in your CI
+environment); `args` take precedence over the environment variable.
 
 | Argument | Environment variable | Required | Description | Default |
 | --- | --- | --- | --- | --- |
@@ -87,17 +96,29 @@ Configure Plugin Portal credentials through `GRADLE_PUBLISH_KEY` and
 
 Before publishing, Gradle evaluates the project and its `version` property is
 compared with the release version. The build must not independently override the
-publication version. Evaluation and publishing execute project build code. With
-`SEMREL_DRY_RUN=true` the plugin only checks the wrapper and previews the
+publication version. Evaluation and publishing execute project build code. In
+dry-run mode the plugin only checks the wrapper and previews the
 command; it does not run Gradle or check the evaluated version.
 
-## `SEMREL_*` release context used
+## Release context used
 
-| Variable | Description |
+The plugin reads the release context from the gRPC request, never from the
+process environment:
+
+| Field | Description |
 | --- | --- |
-| `SEMREL_VERSION` | Release version; a leading `v` is removed. |
-| `SEMREL_NEXT_VERSION` | Fallback for `SEMREL_VERSION` when that is empty. |
-| `SEMREL_DRY_RUN` | Boolean (`true`/`false`); when true the command is previewed instead of executed. |
+| `version` | Release version; a leading `v` is removed. |
+| `next_version` | Fallback for `version` when that is empty. |
+| `dry_run` | When true the command is previewed instead of executed. |
+
+## Testing
+
+Call the plugin through semrel instead of running the binary directly:
+
+```sh
+semrel plugin call semrel-plugin-publisher-gradle-plugin --phase release \
+  --version 1.2.3 --dry-run --arg dir=. --arg project=:plugin
+```
 
 ## License
 

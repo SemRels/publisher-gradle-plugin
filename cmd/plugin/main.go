@@ -11,14 +11,29 @@ import (
 	"os"
 
 	"github.com/SemRels/publisher-gradle-plugin/internal/plugin"
+	"github.com/SemRels/semrel-api/sdk"
 )
 
+const (
+	pluginName          = "publisher-gradle-plugin"
+	pluginSchemaVersion = 1
+)
+
+// version is set at build time via -ldflags "-X main.version=...".
+var version = "dev"
+
 func main() {
-	os.Exit(run(os.Stdout, os.Stderr, os.Getenv, plugin.Run))
+	sdk.Serve(sdk.Plugin{
+		Name:           pluginName,
+		Version:        version,
+		SchemaVersion:  pluginSchemaVersion,
+		SupportsDryRun: true,
+		Publisher:      newPublisherServer(os.Stderr, plugin.Run),
+	})
 }
 
 func run(stdout, stderr io.Writer, getenv func(string) string, execute func(context.Context, string, string, string, io.Writer, io.Writer) error) int {
-	_, _ = fmt.Fprintln(stderr, "plugin_schema_version=1")
+	_, _ = fmt.Fprintf(stderr, "plugin_schema_version=%d\n", pluginSchemaVersion)
 	cfg, err := plugin.LoadConfig(getenv)
 	if err != nil {
 		_, _ = fmt.Fprintf(stderr, "publisher-gradle-plugin: %v\n", err)
